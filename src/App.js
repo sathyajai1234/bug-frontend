@@ -1,62 +1,67 @@
-import { useState } from "react";
-import axios from "axios";
+import React, { useState } from "react";
 
 function App() {
-  const [description, setDescription] = useState("");
+  const [input, setInput] = useState("");
   const [result, setResult] = useState(null);
 
-  const generateBug = async () => {
+  const handleSubmit = async () => {
     try {
-      const res = await axios.post("https://bug-repro-backend.onrender.com", {
-        description: description,
+      const res = await fetch("https://your-backend.onrender.com/generate", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ description: input }),
       });
-      setResult(res.data);
+
+      const data = await res.json();
+      setResult(data);
     } catch (error) {
-      console.error(error);
+      console.error("Error:", error);
       alert("Error connecting to backend");
     }
   };
 
   return (
-    <div style={{ padding: 20 }}>
-      <h1>🐞 Bug Reproduction Generator</h1>
+    <div style={{ padding: "20px" }}>
+      <h1>Bug Reproduction Generator</h1>
 
       <textarea
-        rows="5"
-        cols="60"
+        rows="4"
+        cols="50"
         placeholder="Describe the bug..."
-        value={description}
-        onChange={(e) => setDescription(e.target.value)}
+        value={input}
+        onChange={(e) => setInput(e.target.value)}
       />
 
       <br /><br />
 
-      <button onClick={generateBug}>Generate</button>
+      <button onClick={handleSubmit}>Generate</button>
 
       {result && (
-        <div style={{ marginTop: 20 }}>
+        <div style={{ marginTop: "20px" }}>
           <h3>Steps to Reproduce</h3>
           <ul>
-            {result.steps_to_reproduce.map((step, i) => (
+            {result["Steps to Reproduce"].map((step, i) => (
               <li key={i}>{step}</li>
             ))}
           </ul>
 
           <h3>Expected Behavior</h3>
-          <p>{result.expected_behavior}</p>
+          <p>{result["Expected Behavior"]}</p>
 
           <h3>Actual Behavior</h3>
-          <p>{result.actual_behavior}</p>
+          <p>{result["Actual Behavior"]}</p>
 
           <h3>Possible Causes</h3>
           <ul>
-            {result.possible_causes.map((cause, i) => (
+            {result["Possible Causes"].map((cause, i) => (
               <li key={i}>{cause}</li>
             ))}
           </ul>
 
           <h3>Severity</h3>
-          <p>{result.severity}</p>
+          <p>{result["Severity"]}</p>
         </div>
       )}
     </div>
