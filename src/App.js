@@ -4,17 +4,20 @@ function App() {
   const [input, setInput] = useState("");
   const [result, setResult] = useState(null);
 
-  const handleSubmit = async () => {
+  const handleGenerate = async () => {
     try {
-      const res = await fetch("https://your-backend.onrender.com/generate", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ description: input }),
-      });
+      const response = await fetch(
+        "https://bug-repro-generator.onrender.com/generate", // 🔥 CHANGE THIS if different
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ description: input })
+        }
+      );
 
-      const data = await res.json();
+      const data = await response.json();
       setResult(data);
     } catch (error) {
       console.error("Error:", error);
@@ -29,39 +32,19 @@ function App() {
       <textarea
         rows="4"
         cols="50"
-        placeholder="Describe the bug..."
+        placeholder="Enter bug description..."
         value={input}
         onChange={(e) => setInput(e.target.value)}
       />
 
       <br /><br />
 
-      <button onClick={handleSubmit}>Generate</button>
+      <button onClick={handleGenerate}>Generate</button>
 
       {result && (
         <div style={{ marginTop: "20px" }}>
-          <h3>Steps to Reproduce</h3>
-          <ul>
-            {result["Steps to Reproduce"].map((step, i) => (
-              <li key={i}>{step}</li>
-            ))}
-          </ul>
-
-          <h3>Expected Behavior</h3>
-          <p>{result["Expected Behavior"]}</p>
-
-          <h3>Actual Behavior</h3>
-          <p>{result["Actual Behavior"]}</p>
-
-          <h3>Possible Causes</h3>
-          <ul>
-            {result["Possible Causes"].map((cause, i) => (
-              <li key={i}>{cause}</li>
-            ))}
-          </ul>
-
-          <h3>Severity</h3>
-          <p>{result["Severity"]}</p>
+          <h3>Result:</h3>
+          <pre>{JSON.stringify(result, null, 2)}</pre>
         </div>
       )}
     </div>
