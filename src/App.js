@@ -7,20 +7,24 @@ function App() {
   const handleGenerate = async () => {
     try {
       const response = await fetch(
-        "https://bug-repro-generator.onrender.com/generate", // 🔥 CHANGE THIS if different
+        "https://bug-repro-generator.onrender.com/generate", // 🔥 CHANGE if your URL is different
         {
           method: "POST",
           headers: {
             "Content-Type": "application/json"
           },
-          body: JSON.stringify({ description: input })
+          body: JSON.stringify({
+            description: input
+          })
         }
       );
 
       const data = await response.json();
+      console.log("Response:", data); // debug
       setResult(data);
+
     } catch (error) {
-      console.error("Error:", error);
+      console.error("FULL ERROR:", error);
       alert("Error connecting to backend");
     }
   };
@@ -39,12 +43,36 @@ function App() {
 
       <br /><br />
 
-      <button onClick={handleGenerate}>Generate</button>
+      <button onClick={handleGenerate}>
+        Generate
+      </button>
 
       {result && (
         <div style={{ marginTop: "20px" }}>
           <h3>Result:</h3>
-          <pre>{JSON.stringify(result, null, 2)}</pre>
+
+          <p><strong>Steps to Reproduce:</strong></p>
+          <ul>
+            {result["Steps to Reproduce"]?.map((step, index) => (
+              <li key={index}>{step}</li>
+            ))}
+          </ul>
+
+          <p><strong>Expected Behavior:</strong></p>
+          <p>{result["Expected Behavior"]}</p>
+
+          <p><strong>Actual Behavior:</strong></p>
+          <p>{result["Actual Behavior"]}</p>
+
+          <p><strong>Possible Causes:</strong></p>
+          <ul>
+            {result["Possible Causes"]?.map((cause, index) => (
+              <li key={index}>{cause}</li>
+            ))}
+          </ul>
+
+          <p><strong>Severity:</strong></p>
+          <p>{result["Severity"]}</p>
         </div>
       )}
     </div>
